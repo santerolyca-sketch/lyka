@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkyFarm – Weather & Advisory | HarvestIQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Fraunces:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --sky:      #0a1628;
+      --navy:     #0d2146;
+      --blue:     #1565c0;
+      --cobalt:   #1e88e5;
+      --sky-blue: #42a5f5;
+      --ice:      #e3f2fd;
+      --dawn:     #ff9800;
+      --sun:      #ffd54f;
+      --rain:     #4dd0e1;
+      --green:    #43a047;
+      --green-lt: #e8f5e9;
+      --red:      #e53935;
+      --red-lt:   #ffebee;
+      --orange:   #fb8c00;
+      --orange-lt:#fff3e0;
+      --white:    #ffffff;
+      --muted:    #90a4ae;
+      --card-bg:  #132038;
+      --card2:    #1a2d4a;
+      --border:   rgba(255,255,255,0.08);
+      --r:        14px;
+      --sh:       0 4px 24px rgba(0,0,0,0.25);
+      --sh2:      0 8px 40px rgba(0,0,0,0.35);
+      --nav-h:    64px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:'Space Grotesk',sans-serif;
+      background:var(--sky);color:var(--white);
+      min-height:100vh;overflow-x:hidden;
+    }
+    /* Stars background */
+    body::before{
+      content:'';position:fixed;inset:0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 20%, rgba(21,101,192,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255,152,0,0.06) 0%, transparent 50%);
+      pointer-events:none;z-index:0;
+    }
+
+    /* ── NAV ── */
+    nav{
+      position:fixed;top:0;left:0;right:0;z-index:100;
+      height:var(--nav-h);
+      background:rgba(10,22,40,0.92);
+      backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 32px;
+    }
+    .nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+    .nb-logo{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:900;color:#fff}
+    .nb-logo span{color:var(--sun)}
+    .nb-sep{width:1px;height:22px;background:var(--border)}
+    .nb-page{font-size:0.88rem;color:var(--sky-blue);font-weight:500}
+    .nav-back{
+      color:var(--muted);font-size:0.82rem;font-weight:500;
+      text-decoration:none;padding:7px 14px;border-radius:8px;
+      border:1px solid var(--border);transition:all 0.2s;
+      display:flex;align-items:center;gap:6px;
+    }
+    .nav-back:hover{background:rgba(255,255,255,0.06);color:#fff;border-color:rgba(255,255,255,0.2)}
+
+    /* ── PAGE ── */
+    .page{
+      max-width:1280px;margin:0 auto;
+      padding:calc(var(--nav-h) + 36px) 32px 80px;
+      position:relative;z-index:1;
+    }
+
+    /* ── HEADER ── */
+    .hero-head{
+      margin-bottom:36px;
+      display:flex;align-items:flex-end;justify-content:space-between;
+      flex-wrap:wrap;gap:20px;
+    }
+    .hero-head h1{
+      font-family:'Fraunces',serif;
+      font-size:clamp(2rem,4.5vw,3.2rem);
+      font-weight:900;line-height:1.05;
+      color:#fff;
+    }
+    .hero-head h1 em{color:var(--sun);font-style:italic}
+    .hero-head p{color:var(--muted);font-size:0.95rem;margin-top:8px;line-height:1.6;max-width:400px}
+    .live-badge{
+      display:flex;align-items:center;gap:8px;
+      background:rgba(21,101,192,0.25);
+      border:1px solid rgba(66,165,245,0.3);
+      padding:8px 16px;border-radius:20px;
+      font-size:0.8rem;color:var(--sky-blue);font-weight:600;
+    }
+    .pulse{
+      width:8px;height:8px;border-radius:50%;
+      background:var(--sky-blue);
+      animation:pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.7)}}
+
+    /* ── CONTROLS ── */
+    .controls-card{
+      background:var(--card-bg);border-radius:var(--r);
+      border:1px solid var(--border);padding:24px;
+      margin-bottom:32px;box-shadow:var(--sh);
+    }
+    .ctrl-row{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+    .ctrl-group{flex:1;min-width:180px}
+    .ctrl-group label{
+      display:block;font-size:0.75rem;font-weight:600;
+      color:var(--muted);text-transform:uppercase;letter-spacing:1px;
+      margin-bottom:8px;
+    }
+    .ctrl-group select{
+      width:100%;padding:11px 14px;
+      background:var(--card2);color:#fff;
+      border:1px solid var(--border);border-radius:9px;
+      font-family:'Space Grotesk',sans-serif;font-size:0.92rem;
+      outline:none;cursor:pointer;
+      transition:border-color 0.2s;
+    }
+    .ctrl-group select:focus{border-color:var(--cobalt)}
+    .ctrl-group select option{background:var(--navy)}
+    .btn-update{
+      padding:11px 24px;background:var(--cobalt);color:#fff;
+      border:none;border-radius:9px;font-family:'Space Grotesk',sans-serif;
+      font-size:0.9rem;font-weight:700;cursor:pointer;
+      transition:background 0.2s,transform 0.15s;white-space:nowrap;
+    }
+    .btn-update:hover{background:var(--blue);transform:translateY(-1px)}
+
+    /* ── PLACEHOLDER ── */
+    .placeholder{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:80px 20px;gap:16px;text-align:center;
+      background:var(--card-bg);border-radius:var(--r);
+      border:1px solid var(--border);
+    }
+    .placeholder .ph-icon{font-size:3.5rem;opacity:0.5}
+    .placeholder p{color:var(--muted);font-size:0.95rem;max-width:280px;line-height:1.6}
+
+    /* ── NOW STRIP ── */
+    .now-strip{
+      display:grid;grid-template-columns:2fr repeat(3,1fr);
+      gap:16px;margin-bottom:24px;
+      animation:fadeUp 0.4s ease;
+    }
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    .now-main{
+      background:linear-gradient(135deg,var(--blue),var(--cobalt));
+      border-radius:var(--r);padding:28px;
+      display:flex;align-items:center;gap:24px;
+      box-shadow:var(--sh2);
+    }
+    .now-emoji{font-size:4rem;line-height:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.3))}
+    .now-temp{font-family:'Fraunces',serif;font-size:3.5rem;font-weight:900;line-height:1}
+    .now-temp sup{font-size:1.2rem;vertical-align:top;margin-top:8px}
+    .now-desc{font-size:0.9rem;color:rgba(255,255,255,0.75);margin-top:4px}
+    .now-loc{font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:2px}
+    .now-meta-card{
+      background:var(--card-bg);border-radius:var(--r);
+      border:1px solid var(--border);padding:20px;
+      display:flex;flex-direction:column;justify-content:center;
+      text-align:center;
+    }
+    .nm-icon{font-size:1.8rem;margin-bottom:8px}
+    .nm-val{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;color:#fff}
+    .nm-lbl{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+
+    /* ── ALERT BANNER ── */
+    .alert-banner{
+      border-radius:var(--r);padding:18px 22px;
+      display:flex;align-items:flex-start;gap:16px;
+      margin-bottom:24px;animation:fadeUp 0.45s ease;
+    }
+    .ab-green {background:rgba(67,160,71,0.15); border-left:4px solid var(--green)}
+    .ab-yellow{background:rgba(251,140,0,0.15);  border-left:4px solid var(--orange)}
+    .ab-orange{background:rgba(229,57,53,0.15);   border-left:4px solid var(--red)}
+    .ab-red   {background:rgba(229,57,53,0.25);   border-left:4px solid #ff1744}
+    .ab-icon{font-size:2rem;line-height:1;flex-shrink:0}
+    .ab-title{font-weight:700;font-size:1rem;margin-bottom:4px;color:#fff}
+    .ab-body{font-size:0.87rem;color:var(--muted);line-height:1.6}
+
+    /* ── 7-DAY FORECAST ── */
+    .forecast-title{
+      font-family:'Fraunces',serif;font-size:1rem;font-weight:700;
+      color:var(--sky-blue);text-transform:uppercase;letter-spacing:1px;
+      margin-bottom:14px;
+    }
+    .forecast-row{
+      display:grid;grid-template-columns:repeat(7,1fr);
+      gap:10px;margin-bottom:28px;
+      animation:fadeUp 0.5s ease;
+    }
+    .day-card{
+      background:var(--card-bg);border-radius:10px;
+      border:1px solid var(--border);
+      padding:14px 8px;text-align:center;
+      transition:transform 0.2s,border-color 0.2s;
+    }
+    .day-card:hover{transform:translateY(-3px);border-color:rgba(66,165,245,0.4)}
+    .day-card.today{background:var(--blue);border-color:var(--cobalt)}
+    .dc-name{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:6px}
+    .day-card.today .dc-name{color:rgba(255,255,255,0.7)}
+    .dc-icon{font-size:1.5rem;margin-bottom:6px}
+    .dc-hi{font-weight:700;font-size:0.9rem}
+    .dc-lo{font-size:0.75rem;color:var(--muted);margin-top:2px}
+
+    /* ── ADVISORY ── */
+    .adv-grid{
+      display:grid;grid-template-columns:1fr 1fr;
+      gap:20px;margin-bottom:28px;
+      animation:fadeUp 0.55s ease;
+    }
+    .adv-card{
+      background:var(--card-bg);border-radius:var(--r);
+      border:1px solid var(--border);padding:22px;
+    }
+    .adv-card h4{
+      font-family:'Fraunces',serif;font-size:1rem;
+      color:#fff;margin-bottom:14px;
+      display:flex;align-items:center;gap:8px;
+    }
+    .adv-list{list-style:none}
+    .adv-list li{
+      padding:9px 0;border-bottom:1px solid var(--border);
+      font-size:0.85rem;color:var(--muted);line-height:1.55;
+      display:flex;align-items:flex-start;gap:8px;
+    }
+    .adv-list li:last-child{border-bottom:none}
+    .adv-list li::before{content:'→';color:var(--sky-blue);font-weight:700;flex-shrink:0}
+
+    /* ── SEASONAL ── */
+    .seasonal{
+      background:linear-gradient(135deg,var(--navy),#0d1f3c);
+      border-radius:var(--r);border:1px solid var(--border);
+      padding:28px;margin-bottom:28px;
+      animation:fadeUp 0.6s ease;
+    }
+    .seasonal h4{
+      font-family:'Fraunces',serif;font-size:1.2rem;
+      color:var(--sun);margin-bottom:18px;
+    }
+    .seas-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .seas-item{background:rgba(255,255,255,0.05);border-radius:10px;padding:16px}
+    .seas-lbl{font-size:0.7rem;color:var(--sky-blue);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px}
+    .seas-val{font-size:0.92rem;color:#fff;line-height:1.45;font-weight:500}
+
+    /* ── RAINFALL CHART ── */
+    .rain-chart{
+      background:var(--card-bg);border-radius:var(--r);
+      border:1px solid var(--border);padding:24px;
+      margin-bottom:28px;animation:fadeUp 0.65s ease;
+    }
+    .rain-chart h4{
+      font-family:'Fraunces',serif;font-size:1rem;
+      color:#fff;margin-bottom:18px;
+    }
+    .rain-bars{display:flex;align-items:flex-end;gap:6px;height:110px}
+    .rb-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+    .rb{width:100%;border-radius:4px 4px 0 0;min-height:3px;background:rgba(66,165,245,0.35)}
+    .rb.cur{background:var(--sky-blue)}
+    .rb-month{font-size:0.62rem;color:var(--muted);font-weight:600;text-transform:uppercase}
+    .rb-mm{font-size:0.62rem;color:var(--sky-blue);font-weight:600}
+
+    /* ── SIGNAL ── */
+    .signal-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px;animation:fadeUp 0.55s ease}
+    .sig-badge{
+      display:flex;align-items:center;gap:8px;
+      padding:10px 16px;border-radius:24px;font-size:0.82rem;font-weight:600;
+    }
+    .sig-none{background:rgba(67,160,71,0.15);color:var(--green);border:1px solid rgba(67,160,71,0.3)}
+    .sig-1   {background:rgba(251,140,0,0.15);color:var(--orange);border:1px solid rgba(251,140,0,0.3)}
+    .sig-2   {background:rgba(229,57,53,0.15);color:#ef9a9a;border:1px solid rgba(229,57,53,0.3)}
+
+    /* ── TOAST ── */
+    .toast{
+      position:fixed;bottom:28px;left:50%;
+      transform:translateX(-50%) translateY(80px);
+      background:var(--blue);color:#fff;
+      padding:12px 24px;border-radius:30px;
+      font-size:0.88rem;font-weight:600;
+      box-shadow:var(--sh2);z-index:9999;
+      transition:transform 0.3s;pointer-events:none;white-space:nowrap;
+    }
+    .toast.show{transform:translateX(-50%) translateY(0)}
+
+    /* ── FOOTER ── */
+    footer{
+      background:rgba(10,22,40,0.9);border-top:1px solid var(--border);
+      padding:32px;text-align:center;margin-top:40px;
+      position:relative;z-index:1;
+    }
+    .foot-brand{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--sun);font-weight:700;margin-bottom:8px}
+    footer p{font-size:0.82rem;color:var(--muted);line-height:1.8}
+    footer a{color:var(--sky-blue);text-decoration:none}
+    footer a:hover{color:#fff}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1100px){.now-strip{grid-template-columns:1fr 1fr 1fr 1fr;}.now-main{grid-column:1/-1}}
+    @media(max-width:800px){
+      .forecast-row{grid-template-columns:repeat(4,1fr)}
+      .adv-grid{grid-template-columns:1fr}
+      .seas-grid{grid-template-columns:1fr;gap:8px}
+    }
+    @media(max-width:600px){
+      .page{padding-left:16px;padding-right:16px}
+      nav{padding:0 16px}
+      .now-strip{grid-template-columns:1fr 1fr}
+      .now-main{grid-column:1/-1}
+      .forecast-row{grid-template-columns:repeat(4,1fr)}
+      .ctrl-row{flex-direction:column}
+      .ctrl-group{min-width:100%}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-brand">
+    <div class="nb-logo">Harvest<span>IQ</span></div>
+    <div class="nb-sep"></div>
+    <div class="nb-page">⛅ SkyFarm</div>
+  </a>
+  <a href="index.html" class="nav-back">← Back to Agriculture</a>
+</nav>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="hero-head">
+    <div>
+      <h1>Farm <em>Weather</em><br/>& Advisory</h1>
+      <p>Current conditions, seasonal outlook, and crop-specific farm advisories for all Philippine regions.</p>
+    </div>
+    <div class="live-badge">
+      <div class="pulse"></div>
+      Simulated Advisory Data
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls-card">
+    <div class="ctrl-row">
+      <div class="ctrl-group">
+        <label>Your Region</label>
+        <select id="wxRegion">
+          <option value="">— Select Region —</option>
+          <option value="NCR">NCR (Metro Manila)</option>
+          <option value="Ilocos">Ilocos Region (Region I)</option>
+          <option value="Cagayan">Cagayan Valley (Region II)</option>
+          <option value="CentralLuzon">Central Luzon (Region III)</option>
+          <option value="CALABARZON">CALABARZON (Region IV-A)</option>
+          <option value="Bicol">Bicol Region (Region V)</option>
+          <option value="WesternVisayas">Western Visayas (Region VI)</option>
+          <option value="CentralVisayas">Central Visayas (Region VII)</option>
+          <option value="EasternVisayas">Eastern Visayas (Region VIII)</option>
+          <option value="ZamboangaPeninsula">Zamboanga Peninsula (Region IX)</option>
+          <option value="NorthernMindanao">Northern Mindanao (Region X)</option>
+          <option value="Davao">Davao Region (Region XI)</option>
+          <option value="SOCCSKSARGEN">SOCCSKSARGEN (Region XII)</option>
+          <option value="Caraga">Caraga (Region XIII)</option>
+          <option value="CAR">Cordillera (CAR)</option>
+          <option value="BARMM">BARMM</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Primary Crop</label>
+        <select id="wxCrop">
+          <option value="">— Select Crop —</option>
+          <option value="Rice">🌾 Rice</option>
+          <option value="Corn">🌽 Corn</option>
+          <option value="Tomato">🍅 Tomato</option>
+          <option value="Eggplant">🍆 Eggplant</option>
+          <option value="Kamote">🍠 Kamote</option>
+          <option value="Ampalaya">🫑 Ampalaya</option>
+          <option value="Cabbage">🥬 Cabbage</option>
+          <option value="Banana">🍌 Banana</option>
+        </select>
+      </div>
+      <button class="btn-update" onclick="loadWeather()">🔄 Get Advisory</button>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard">
+    <div class="placeholder">
+      <div class="ph-icon">⛅</div>
+      <p>Select your region and crop above to see the current weather advisory.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Footer -->
+<footer>
+  <div class="foot-brand">⛅ HarvestIQ — SkyFarm</div>
+  <p>
+    <a href="index.html">← HarvestIQ Home</a> &nbsp;|&nbsp;
+    <a href="FarmTrack.html">FarmTrack</a> &nbsp;|&nbsp;
+    <a href="GrowGuide.html">GrowGuide</a>
+  </p>
+  <p style="margin-top:8px;font-size:0.75rem;opacity:0.5">Advisory data is simulated for demonstration. Always verify with PAGASA and your local DA Agricultural Technologist.</p>
+</footer>
+
+<script>
+const WEATHER_DB = {
+  NCR:       { name:'Metro Manila',     temp:[29,33], humid:80, rain:12, cond:'Partly Cloudy',   icon:'⛅', alert:'yellow', wind:'18 km/h NE' },
+  Ilocos:    { name:'Ilocos Region',    temp:[27,35], humid:65, rain:2,  cond:'Sunny & Dry',     icon:'☀️', alert:'green',  wind:'22 km/h NNW' },
+  Cagayan:   { name:'Cagayan Valley',   temp:[26,34], humid:75, rain:8,  cond:'Partly Cloudy',   icon:'🌤', alert:'green',  wind:'14 km/h E' },
+  CentralLuzon:{ name:'Central Luzon',  temp:[28,34], humid:78, rain:15, cond:'Mostly Cloudy',   icon:'🌦', alert:'yellow', wind:'16 km/h SW' },
+  CALABARZON:{ name:'CALABARZON',       temp:[27,33], humid:82, rain:20, cond:'Light Showers',   icon:'🌧', alert:'yellow', wind:'19 km/h SW' },
+  Bicol:     { name:'Bicol Region',     temp:[26,31], humid:88, rain:35, cond:'Heavy Rain',      icon:'⛈', alert:'orange', wind:'28 km/h E' },
+  WesternVisayas:{ name:'W. Visayas',   temp:[28,33], humid:76, rain:10, cond:'Partly Cloudy',   icon:'⛅', alert:'green',  wind:'13 km/h NE' },
+  CentralVisayas:{ name:'C. Visayas',   temp:[29,34], humid:74, rain:6,  cond:'Fair',            icon:'🌤', alert:'green',  wind:'11 km/h NE' },
+  EasternVisayas:{ name:'E. Visayas',   temp:[26,31], humid:90, rain:42, cond:'Tropical Storm',  icon:'🌀', alert:'red',    wind:'55 km/h E' },
+  ZamboangaPeninsula:{ name:'Zamboanga',temp:[27,33], humid:80, rain:18, cond:'Cloudy',          icon:'🌥', alert:'yellow', wind:'15 km/h SW' },
+  NorthernMindanao:{ name:'N. Mindanao',temp:[27,32], humid:78, rain:14, cond:'Partly Cloudy',   icon:'⛅', alert:'green',  wind:'12 km/h SE' },
+  Davao:     { name:'Davao Region',     temp:[26,32], humid:82, rain:22, cond:'Cloudy with Rain',icon:'🌧', alert:'yellow', wind:'14 km/h E' },
+  SOCCSKSARGEN:{ name:'SOCCSKSARGEN',   temp:[27,33], humid:77, rain:16, cond:'Overcast',        icon:'🌥', alert:'green',  wind:'10 km/h SE' },
+  Caraga:    { name:'Caraga',           temp:[25,30], humid:88, rain:38, cond:'Heavy Showers',   icon:'⛈', alert:'orange', wind:'24 km/h E' },
+  CAR:       { name:'Cordillera (CAR)', temp:[16,24], humid:70, rain:8,  cond:'Cool & Misty',    icon:'🌫', alert:'green',  wind:'9 km/h NE' },
+  BARMM:     { name:'BARMM',            temp:[27,33], humid:80, rain:20, cond:'Cloudy',          icon:'🌥', alert:'yellow', wind:'13 km/h SW' },
+};
+
+const CROP_ADVISORY = {
+  Rice:{
+    green: ['Water level in paddy fields: maintain 5 cm', 'Ideal conditions for transplanting this week', 'Monitor for leaf folder and golden snail', 'Apply top dressing nitrogen fertilizer if at tillering stage'],
+    yellow:['Delay transplanting if continuous rain > 3 days', 'Inspect for sheath blight in wet conditions', 'Increase drainage monitoring', 'Postpone pesticide application during rain'],
+    orange:['Do NOT transplant during heavy rain periods', 'Inspect levees and drainage canals immediately', 'Risk of blast disease is HIGH — apply fungicide preventively', 'Coordinate with irrigation office for water management'],
+    red:   ['EVACUATE equipment and stored supplies if flooding risk', 'Do not enter flooded fields', 'File crop damage report with your Municipal Agriculture Office', 'Use submergence-tolerant varieties (NSIC Rc194) for replanting'],
+  },
+  Corn:{
+    green: ['Good conditions for planting and germination', 'Apply basal fertilizer (14-14-14) at planting', 'Scout for fall armyworm in the whorl', 'Adequate sunshine for good photosynthesis'],
+    yellow:['Protect seedlings from strong winds with windbreaks', 'Avoid planting if rain > 3 consecutive days', 'Fungal disease pressure is moderate — monitor closely', 'Delay fertilizer application until rain stops'],
+    orange:['Lodging risk is HIGH — avoid planting tall varieties', 'Postpone herbicide and insecticide application', 'Reinforce stakes and row orientation vs. wind', 'Fall armyworm scouting is critical now'],
+    red:   ['Suspend all field operations', 'Secure stored corn in elevated dry areas', 'File damage report with DA immediately', 'Plan for replanting with short-duration varieties post-storm'],
+  },
+  Tomato:{
+    green: ['Ideal conditions for transplanting and fruiting', 'Monitor for early blight — apply preventive fungicide', 'Stake and trellis plants before flowering', 'Good solar radiation for fruit quality'],
+    yellow:['Increase fungicide frequency (every 5–7 days)', 'Apply drip irrigation to avoid wet foliage', 'Watch for Bacterial Wilt — remove wilted plants immediately', 'Mulch to prevent soil splash on leaves'],
+    orange:['Harvest mature fruits before storm arrives', 'Apply copper-based bactericide', 'Bacterial wilt risk is VERY HIGH — remove symptomatic plants', 'Consider plastic tunnel cover for nursery seedlings'],
+    red:   ['Harvest all market-ready fruits IMMEDIATELY', 'Reinforce or remove staking systems before strong winds', 'File damage report with Municipal Agriculture Office', 'Disinfect tools with 70% alcohol after handling diseased plants'],
+  },
+  Eggplant:{
+    green: ['Monitor for eggplant fruit and shoot borer (EFSB)', 'Bag developing fruits if not already done', 'Apply Bacillus thuringiensis (Bt) spray this week', 'Good conditions for sustained production'],
+    yellow:['Check and re-tie plant stakes', 'Remove and destroy EFSB-damaged shoot tips', 'Reduce irrigation to prevent root rot', 'Apply potassium foliar spray to strengthen plant'],
+    orange:['Harvest all near-mature fruits to prevent field loss', 'Reinforce trellis and stakes against wind', 'Apply copper fungicide against Phomopsis blight', 'Remove heavily infected plants'],
+    red:   ['Harvest everything marketable NOW', 'Secure field equipment and supplies', 'Report crop losses to Municipal Agriculture Office', 'Assess field damage after storm for replanting plan'],
+  },
+  Kamote:{
+    green: ['Hill up soil around the base of vines', 'Weed between rows to reduce competition', 'Monitor for sweet potato weevil', 'Good soil moisture for root development'],
+    yellow:['Reduce irrigation — waterlogging causes root rot', 'Inspect for weevil damage at soil surface', 'Apply hilling up before heavy rains to prevent tuber exposure', 'Avoid harvesting in wet conditions'],
+    orange:['Improve drainage around fields immediately', 'Risk of stem rot is HIGH in waterlogged conditions', 'Harvest mature roots early if flooding is imminent', 'Apply Trichoderma to soil for fungal disease prevention'],
+    red:   ['Harvest immediately if tubers are near maturity', 'Move harvested kamote to elevated dry storage', 'File crop damage report with Municipal Agriculture Office', 'Plan cover crop for field recovery'],
+  },
+  Ampalaya:{
+    green: ['Check trellis for strength before vine loading', 'Harvest every 2 days to maintain productivity', 'Monitor for downy mildew — check leaf undersides', 'Hand-pollinate early morning if bee activity is low'],
+    yellow:['Apply metalaxyl fungicide for downy mildew prevention', 'Inspect and reinforce trellis before rains', 'Reduce overhead watering', 'Remove infected leaves and destroy'],
+    orange:['Reinforce or lower trellis before strong winds arrive', 'Harvest all mature fruits NOW', 'Apply systemic fungicide before storm', 'Prepare replacement seedlings'],
+    red:   ['Secure or remove trellis structure to reduce wind damage', 'Harvest all fruits immediately', 'Assess structural damage after event', 'Replanting guide: direct seed after 3 days of dry weather'],
+  },
+  Cabbage:{
+    green: ['Ideal cool-season conditions for head formation', 'Scout for diamondback moth (DBM) larvae', 'Apply Bacillus thuringiensis (Bt) every 5–7 days for DBM', 'Good growing weather — maintain consistent moisture'],
+    yellow:['DBM pressure HIGH during warm humid periods — increase Bt frequency', 'Apply calcium foliar spray to prevent tip burn', 'Ensure drainage channels around raised beds are clear', 'Delay transplanting to prevent transplant shock in rain'],
+    orange:['Risk of black rot (bacterial) is HIGH', 'Apply copper hydroxide bactericide', 'Harvest heads that are 80% mature to avoid field losses', 'Reduce nitrogen fertilizer application'],
+    red:   ['Harvest all mature and near-mature heads immediately', 'Protect seedbeds with plastic cover from heavy rain damage', 'File damage report with Municipal Agriculture Office', 'Avoid field work during heavy rain — risk of soil compaction'],
+  },
+  Banana:{
+    green: ['Check bunch bags for damage or loosening', 'Remove old leaves (deleafing) that show disease symptoms', 'Fertilize with complete fertilizer if 3+ months growth', 'Good conditions — monitor for Black Sigatoka symptoms'],
+    yellow:['Reinforce prop sticks for bearing plants', 'Remove and destroy Black Sigatoka-infected leaves', 'Apply systemic fungicide (propiconazole)', 'Check and secure bunch bags against rain damage'],
+    orange:['Install or reinforce prop sticks (2–3 per mat) against wind', 'Harvest bunches at ¾ fill if typhoon is approaching', 'Apply protective fungicide before storm', 'Risk of lodging is HIGH — inspect root anchoring'],
+    red:   ['Harvest all ¾-fill or more bunches IMMEDIATELY', 'Plant and secure young suckers with bamboo stakes', 'File crop damage report with your Municipal Agriculture Office', 'Remove downed plants and assess regrowth from suckers'],
+  },
+};
+
+const FORECAST_DATA = [
+  {name:'Sun',icon:'☀️',hi:32,lo:24},
+  {name:'Mon',icon:'⛅',hi:31,lo:23},
+  {name:'Tue',icon:'🌦',hi:29,lo:22},
+  {name:'Wed',icon:'🌧',hi:27,lo:22},
+  {name:'Thu',icon:'⛈',hi:26,lo:21},
+  {name:'Fri',icon:'🌤',hi:30,lo:23},
+  {name:'Sat',icon:'☀️',hi:33,lo:24},
+];
+
+const ALERT_COPY = {
+  green:  { cls:'ab-green',  icon:'✅', title:'All Clear — Good Farming Conditions', body:'Current weather is favorable for most farm activities. Continue normal operations with standard monitoring.' },
+  yellow: { cls:'ab-yellow', icon:'⚠️', title:'Moderate Advisory — Exercise Caution', body:'Wet or windy conditions may affect some farming activities. Monitor weather updates and adjust schedules accordingly.' },
+  orange: { cls:'ab-orange', icon:'🔶', title:'High Alert — Adverse Weather Incoming', body:'Significant weather disturbance expected. Secure crops, harvest mature produce, and prepare contingency measures now.' },
+  red:    { cls:'ab-red',    icon:'🔴', title:'CRITICAL ALERT — Severe Weather Event', body:'Typhoon or extreme weather imminent. Suspend all field operations, secure farm assets, and prioritize personal safety.' },
+};
+
+const SEASONAL_DB = {
+  default:{ season:'Wet Season (Habagat)', months:'June – October', outlook:'Above-normal rainfall expected. Tropical cyclone risk elevated. Prioritize drainage and pest monitoring.', crop:'Good for rice, corn (upland). Avoid low-lying crops in flood-prone areas.', temp:'26–33°C average' },
+  dry:    { season:'Dry Season (Amihan)', months:'November – May', outlook:'Below-normal rainfall in many regions. El Niño watch: prepare water conservation measures.', crop:'Best window for high-value crops: tomato, cabbage, eggplant, ampalaya.', temp:'24–35°C average' },
+};
+
+function loadWeather() {
+  const region = document.getElementById('wxRegion').value;
+  const crop   = document.getElementById('wxCrop').value;
+  if (!region || !crop) { showToast('⚠️ Please select both region and crop.'); return; }
+
+  const wx  = WEATHER_DB[region];
+  if (!wx) return;
+
+  const adv = CROP_ADVISORY[crop];
+  const alerts = adv ? adv[wx.alert] : ['Consult your local Agricultural Technologist for crop-specific advice.'];
+  const al  = ALERT_COPY[wx.alert];
+  const seas = SEASONAL_DB[['NCR','Ilocos','CentralLuzon'].includes(region) ? 'default' : 'default'];
+  const days = FORECAST_DATA;
+  const curMonth = new Date().getMonth();
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const rainfall = [42,55,60,80,145,190,210,195,160,120,90,48];
+
+  // Adjust forecast temps to region
+  const offset = wx.temp[1] - 33;
+  const adjForecast = days.map((d,i) => ({...d, hi: d.hi + offset, lo: d.lo + offset - (i%2)}));
+
+  document.getElementById('dashboard').innerHTML = `
+    <!-- Now strip -->
+    <div class="now-strip">
+      <div class="now-main">
+        <div class="now-emoji">${wx.icon}</div>
+        <div>
+          <div class="now-temp">${wx.temp[1]}<sup>°C</sup></div>
+          <div class="now-desc">${wx.cond}</div>
+          <div class="now-loc">📍 ${wx.name} &nbsp;·&nbsp; Feels like ${wx.temp[1]+1}°C</div>
+        </div>
+      </div>
+      <div class="now-meta-card">
+        <div class="nm-icon">💧</div>
+        <div class="nm-val">${wx.humid}%</div>
+        <div class="nm-lbl">Humidity</div>
+      </div>
+      <div class="now-meta-card">
+        <div class="nm-icon">🌧️</div>
+        <div class="nm-val">${wx.rain} mm</div>
+        <div class="nm-lbl">Rainfall</div>
+      </div>
+      <div class="now-meta-card">
+        <div class="nm-icon">💨</div>
+        <div class="nm-val" style="font-size:1.1rem">${wx.wind}</div>
+        <div class="nm-lbl">Wind Speed</div>
+      </div>
+    </div>
+
+    <!-- Alert -->
+    <div class="alert-banner ${al.cls}">
+      <div class="ab-icon">${al.icon}</div>
+      <div>
+        <div class="ab-title">${al.title}</div>
+        <div class="ab-body">${al.body}</div>
+      </div>
+    </div>
+
+    <!-- Signal row -->
+    <div class="signal-row">
+      <div class="sig-badge ${wx.alert === 'red' ? 'sig-2' : wx.alert === 'orange' ? 'sig-2' : wx.alert === 'yellow' ? 'sig-1' : 'sig-none'}">
+        🌀 Cyclone Signal: ${wx.alert === 'red' ? 'Signal #3' : wx.alert === 'orange' ? 'Signal #2' : wx.alert === 'yellow' ? 'Signal #1' : 'No Active Signal'}
+      </div>
+      <div class="sig-badge sig-none">☀️ Season: ${curMonth >= 5 && curMonth <= 10 ? 'Wet (Habagat)' : 'Dry (Amihan)'}</div>
+      <div class="sig-badge sig-none">📅 Advisory Date: ${new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})}</div>
+    </div>
+
+    <!-- 7-day forecast -->
+    <div class="forecast-title">7-Day Outlook</div>
+    <div class="forecast-row">
+      ${adjForecast.map((d,i) => `
+        <div class="day-card ${i===0?'today':''}">
+          <div class="dc-name">${i===0?'Today':d.name}</div>
+          <div class="dc-icon">${d.icon}</div>
+          <div class="dc-hi">${Math.round(d.hi)}°</div>
+          <div class="dc-lo">${Math.round(d.lo)}°</div>
+        </div>`).join('')}
+    </div>
+
+    <!-- Advisory grid -->
+    <div class="adv-grid">
+      <div class="adv-card">
+        <h4>🌾 ${crop} Farm Advisory</h4>
+        <ul class="adv-list">
+          ${alerts.map(a => `<li>${a}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="adv-card">
+        <h4>📋 General Farm Actions</h4>
+        <ul class="adv-list">
+          <li>Check field drainage and canals before heavy rain</li>
+          <li>Record all weather events in your farm diary</li>
+          <li>Monitor PAGASA updates twice daily during wet season</li>
+          <li>Ensure farm equipment is stored in dry covered areas</li>
+          <li>Contact your local DA-ATI extension officer for free advisory</li>
+          <li>Register for DA RSBSA to access government support programs</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Seasonal outlook -->
+    <div class="seasonal">
+      <h4>🌏 Philippine Seasonal Outlook — ${seas.season}</h4>
+      <div class="seas-grid">
+        <div class="seas-item">
+          <div class="seas-lbl">Active Months</div>
+          <div class="seas-val">${seas.months}</div>
+        </div>
+        <div class="seas-item">
+          <div class="seas-lbl">Climate Outlook</div>
+          <div class="seas-val">${seas.outlook}</div>
+        </div>
+        <div class="seas-item">
+          <div class="seas-lbl">Crop Recommendation</div>
+          <div class="seas-val">${seas.crop}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rainfall chart -->
+    <div class="rain-chart">
+      <h4>📊 Monthly Rainfall Pattern — ${wx.name}</h4>
+      <div class="rain-bars">
+        ${rainfall.map((mm, i) => {
+          const h = Math.round((mm / 210) * 100);
+          return `<div class="rb-wrap">
+            <div class="rb-mm">${mm}</div>
+            <div class="rb ${i === curMonth ? 'cur' : ''}" style="height:${h}%"></div>
+            <div class="rb-month">${monthNames[i]}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  showToast(`✅ Advisory loaded for ${wx.name} — ${crop}`);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>

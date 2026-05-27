@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SabogPH — Planting Season Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --soil:       #3d2009;
+  --earth:      #5c3317;
+  --clay:       #7a4520;
+  --warm:       #a8601e;
+  --gold:       #f5a623;
+  --gold-light: #fde68a;
+  --cream:      #fdf7ed;
+  --page:       #fff9f0;
+  --text:       #1a0f00;
+  --text-mid:   #5c3d20;
+  --text-muted: #9c7050;
+  --green:      #2d6a4f;
+  --green-l:    #52b788;
+  --border:     #e8d5bc;
+  --font-head:  'Fraunces', Georgia, serif;
+  --font-body:  'Plus Jakarta Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--page); color: var(--text); font-family: var(--font-body); min-height: 100vh; }
+
+/* Header */
+.header {
+  background: var(--soil);
+  padding: 0 48px;
+  height: 72px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.logo { font-family: var(--font-head); font-size: 1.35rem; color: var(--gold); font-style: italic; }
+.logo small { font-style: normal; font-size: 0.65rem; color: rgba(255,255,255,0.4); margin-left: 8px; font-family: var(--font-body); }
+.back-link { color: rgba(255,255,255,0.5); font-size: 0.82rem; text-decoration: none; transition: color 0.2s; }
+.back-link:hover { color: var(--gold); }
+
+/* Layout */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 52px 48px 80px; }
+
+/* Hero strip */
+.hero-strip {
+  background: var(--soil);
+  border-radius: 20px;
+  padding: 48px 52px;
+  margin-bottom: 48px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-strip::before {
+  content: '🌾';
+  position: absolute; right: 52px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 7rem; opacity: 0.12;
+}
+.hero-tag {
+  background: rgba(245,166,35,0.2); border: 1px solid rgba(245,166,35,0.4);
+  color: var(--gold); font-size: 0.72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 2px;
+  padding: 5px 14px; border-radius: 20px;
+  display: inline-block; margin-bottom: 18px;
+}
+.hero-title {
+  font-family: var(--font-head); font-size: clamp(2.2rem, 4vw, 3.4rem);
+  color: #fff; font-weight: 900; line-height: 1.1;
+  letter-spacing: -1px; margin-bottom: 14px;
+}
+.hero-title em { color: var(--gold); font-style: italic; }
+.hero-sub { color: rgba(255,255,255,0.6); font-size: 0.95rem; line-height: 1.7; max-width: 480px; }
+
+/* Main grid */
+.main-grid { display: grid; grid-template-columns: 320px 1fr; gap: 28px; align-items: start; }
+
+/* Form card */
+.form-card {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: 18px; padding: 28px;
+  position: sticky; top: 88px;
+}
+.form-title { font-family: var(--font-head); font-size: 1.15rem; color: var(--soil); margin-bottom: 24px; font-style: italic; }
+.field { margin-bottom: 18px; }
+.field label { display: block; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 8px; }
+.field select, .field input {
+  width: 100%; padding: 11px 14px;
+  background: #fff; border: 1.5px solid var(--border);
+  border-radius: 10px; font-family: var(--font-body); font-size: 0.92rem;
+  color: var(--text); outline: none; transition: border-color 0.2s;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%239c7050' d='M5 7L0.5 2h9z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+  background-size: 10px;
+}
+.field select:focus, .field input:focus { border-color: var(--warm); }
+.field input { background-image: none; }
+.gen-btn {
+  width: 100%; background: var(--soil); color: var(--gold);
+  border: none; border-radius: 12px; padding: 14px;
+  font-family: var(--font-head); font-size: 1rem; font-style: italic;
+  font-weight: 700; cursor: pointer; transition: all 0.2s;
+  margin-top: 8px;
+}
+.gen-btn:hover { background: var(--earth); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(61,32,9,0.25); }
+
+/* Output */
+.output-area { min-height: 400px; }
+.placeholder-card {
+  background: var(--cream); border: 1.5px dashed var(--border);
+  border-radius: 18px; padding: 60px 40px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; gap: 14px; min-height: 400px;
+  color: var(--text-muted);
+}
+.placeholder-card .big { font-size: 3.5rem; opacity: 0.5; }
+.placeholder-card p { font-size: 0.9rem; line-height: 1.6; max-width: 260px; }
+
+/* Plan output */
+.plan-card {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: 18px; padding: 36px;
+  animation: slideIn 0.45s ease;
+}
+@keyframes slideIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.plan-crop-header { display: flex; align-items: center; gap: 18px; margin-bottom: 28px; }
+.plan-crop-emoji { font-size: 3rem; }
+.plan-crop-name { font-family: var(--font-head); font-size: 2rem; color: var(--soil); font-style: italic; font-weight: 900; letter-spacing: -0.8px; }
+.plan-crop-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+
+/* Window cards */
+.window-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 32px; }
+.window-card {
+  border-radius: 12px; padding: 18px 20px;
+}
+.window-card.plant { background: linear-gradient(135deg, #2d6a4f, #40916c); color: #fff; }
+.window-card.harvest { background: linear-gradient(135deg, var(--warm), var(--gold)); color: var(--soil); }
+.wc-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.75; margin-bottom: 6px; }
+.wc-val { font-family: var(--font-head); font-size: 1.1rem; font-style: italic; font-weight: 700; line-height: 1.3; }
+.wc-dur { font-size: 0.78rem; margin-top: 6px; opacity: 0.7; }
+
+/* Timeline */
+.tl-header { font-family: var(--font-head); font-size: 1.1rem; color: var(--soil); font-style: italic; margin-bottom: 18px; }
+.timeline { position: relative; padding-left: 32px; margin-bottom: 32px; }
+.timeline::before { content:''; position:absolute; left:8px; top:6px; bottom:6px; width:2px; background: linear-gradient(to bottom, var(--green-l), var(--gold)); border-radius: 2px; }
+.tl-item { position: relative; margin-bottom: 18px; }
+.tl-item::before { content:''; position:absolute; left:-28px; top:14px; width:10px; height:10px; border-radius:50%; background: var(--warm); border: 2px solid var(--cream); box-shadow: 0 0 0 2px var(--warm); }
+.tl-inner { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
+.tl-when { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--warm); margin-bottom: 4px; }
+.tl-what { font-weight: 600; font-size: 0.9rem; color: var(--soil); margin-bottom: 4px; }
+.tl-note { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+/* Cost table */
+.cost-section { margin-top: 8px; }
+.cost-title { font-family: var(--font-head); font-size: 1.1rem; color: var(--soil); font-style: italic; margin-bottom: 14px; }
+.cost-table { width: 100%; border-collapse: collapse; }
+.cost-table th { background: var(--soil); color: var(--gold); font-size: 0.78rem; padding: 10px 14px; text-align: left; font-weight: 600; }
+.cost-table th:first-child { border-radius: 8px 0 0 0; }
+.cost-table th:last-child { border-radius: 0 8px 0 0; }
+.cost-table td { padding: 10px 14px; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+.cost-table tr:last-child td { font-weight: 700; background: var(--gold-light); border-bottom: none; }
+
+/* Summary pills */
+.summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+.s-pill { border-radius: 12px; padding: 16px; text-align: center; }
+.s-pill.cost { background: #fef3c7; }
+.s-pill.rev  { background: #dbeafe; }
+.s-pill.profit { }
+.s-pill .val { font-family: var(--font-head); font-size: 1.3rem; font-style: italic; font-weight: 900; }
+.s-pill .lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+
+/* Toast */
+.toast { position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--soil); color:var(--gold); padding:11px 24px; border-radius:30px; font-size:0.85rem; z-index:999; transition:transform 0.3s ease; pointer-events:none; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+@media(max-width:900px) {
+  .wrap { padding: 36px 20px 60px; }
+  .header { padding: 0 20px; }
+  .main-grid { grid-template-columns: 1fr; }
+  .form-card { position: static; }
+  .window-row { grid-template-columns: 1fr; }
+  .summary-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="logo">SabogPH <small>by HarvestIQ</small></div>
+  <a href="javascript:history.back()" class="back-link">← Back to Agriculture</a>
+</header>
+
+<div class="wrap">
+  <div class="hero-strip">
+    <div class="hero-tag">📅 Season Planner</div>
+    <h1 class="hero-title">Plant at the<br/><em>Right Time,</em><br/>Harvest More</h1>
+    <p class="hero-sub">Get a full production timeline, planting windows, and estimated costs — tailored to your crop, region, and plot size.</p>
+  </div>
+
+  <div class="main-grid">
+    <div class="form-card">
+      <div class="form-title">Plan your season</div>
+
+      <div class="field">
+        <label>Crop</label>
+        <select id="planCrop">
+          <option value="">-- Choose Crop --</option>
+          <option value="Rice">🌾 Rice (Palay)</option>
+          <option value="Corn">🌽 Corn (Mais)</option>
+          <option value="Tomato">🍅 Tomato</option>
+          <option value="Eggplant">🍆 Eggplant (Talong)</option>
+          <option value="Kamote">🍠 Sweet Potato (Kamote)</option>
+          <option value="Cabbage">🥬 Cabbage (Repolyo)</option>
+          <option value="Ampalaya">🫑 Bitter Gourd (Ampalaya)</option>
+          <option value="Banana">🍌 Banana (Saging)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Region</label>
+        <select id="planRegion">
+          <option value="">-- Choose Region --</option>
+          <option value="Luzon">Luzon</option>
+          <option value="Visayas">Visayas</option>
+          <option value="Mindanao">Mindanao</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Plot Size (hectares)</label>
+        <input type="number" id="planSize" placeholder="e.g. 0.5" min="0.1" step="0.1"/>
+      </div>
+
+      <button class="gen-btn" onclick="generatePlan()">📅 Generate My Plan</button>
+    </div>
+
+    <div class="output-area" id="outputArea">
+      <div class="placeholder-card">
+        <div class="big">🗓️</div>
+        <p>Your personalized planting schedule and cost estimate will appear here.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CROP_PLANS = {
+  Rice:{ emoji:'🌾', duration:'105–120 days', regions:{ Luzon:{p:'June–July (wet) or Nov–Dec (dry)',h:'Oct–Nov or Mar–Apr'}, Visayas:{p:'May–June or Oct–Nov',h:'Sept–Oct or Feb–Mar'}, Mindanao:{p:'June–July or Dec–Jan',h:'Oct–Nov or Apr–May'} }, timeline:[ {s:'Month 1, Week 1–2',ph:'Land Preparation',t:'Plow, harrow, and level the field. Apply basal fertilizer (14-14-14).',n:'3–7 days before transplanting'}, {s:'Month 1, Week 3',ph:'Seeding/Transplanting',t:'Sow seeds in seedbed or transplant 21-day old seedlings.',n:'1–2 seedlings per hill, 20×20cm spacing'}, {s:'Month 2, Week 1',ph:'Tillering',t:'Apply 1st top dressing (Urea 46-0-0). Monitor for golden snail and leaf folder.',n:'Critical growth stage'}, {s:'Month 2–3',ph:'Panicle Initiation',t:'Apply 2nd top dressing (KCl). Apply fungicide for blast prevention.',n:'45–55 days after transplanting'}, {s:'Month 3',ph:'Heading & Flowering',t:'Monitor for rice bugs. Maintain 5cm water level.',n:'65–75 days after transplanting'}, {s:'Month 3–4',ph:'Maturity & Harvest',t:'Drain field 2 weeks before harvest. Harvest when 85–90% of panicles are golden yellow.',n:'105–120 days after transplanting'} ], costs:[ {i:'Seeds (certified)',q:'40 kg/ha',c:2400}, {i:'Land Preparation',q:'1 ha',c:4500}, {i:'Fertilizer (14-14-14 + Urea)',q:'recommended',c:5500}, {i:'Pesticide/Fungicide',q:'season',c:3000}, {i:'Irrigation',q:'season',c:2000}, {i:'Labor',q:'season',c:8000} ], price:18, yield:5000 },
+  Corn:{ emoji:'🌽', duration:'90–105 days', regions:{ Luzon:{p:'March–April or Oct–Nov',h:'June–July or Jan–Feb'}, Visayas:{p:'April–May or Oct–Nov',h:'July–Aug or Jan–Feb'}, Mindanao:{p:'Feb–Mar or Aug–Sept',h:'May–June or Nov–Dec'} }, timeline:[ {s:'Week 1',ph:'Land Preparation',t:'Plow and harrow. Apply lime if soil pH < 5.5.',n:'1 week before planting'}, {s:'Week 2',ph:'Planting',t:'Plant 1–2 seeds/hill at 75×25cm spacing. Apply Furadan at planting.',n:'Seed rate: 20–25 kg/ha'}, {s:'Week 3–6',ph:'Vegetative Stage',t:'Apply complete fertilizer at knee-high stage. Monitor for fall armyworm in whorl.',n:'Most critical pest window'}, {s:'Week 8–9',ph:'Silking',t:'Apply 2nd fertilizer (Urea). Ensure adequate moisture during pollination.',n:'Irrigation critical if dry'}, {s:'Week 10–11',ph:'Grain Filling',t:'Monitor for corn earworm. Maintain field hygiene.',n:'Reduce irrigation gradually'}, {s:'Week 13–15',ph:'Harvest',t:'Harvest when husk is dry and brown. Dry to 14% moisture before storage.',n:'90–105 days after planting'} ], costs:[ {i:'Hybrid Seed',q:'25 kg/ha',c:5000}, {i:'Land Preparation',q:'1 ha',c:3500}, {i:'Fertilizer',q:'recommended',c:6000}, {i:'Pesticide',q:'season',c:3500}, {i:'Labor',q:'season',c:7000} ], price:14, yield:6000 },
+  Tomato:{ emoji:'🍅', duration:'90–120 days', regions:{ Luzon:{p:'Oct–Dec (best: cool dry season)',h:'Jan–Mar'}, Visayas:{p:'Nov–Jan',h:'Feb–Apr'}, Mindanao:{p:'Oct–Dec',h:'Jan–Mar'} }, timeline:[ {s:'Week 1–3',ph:'Seedling Preparation',t:'Sow seeds in seedling trays. Transplant at 4–6 leaf stage (25–30 days).',n:'Use coco peat medium'}, {s:'Week 4',ph:'Transplanting',t:'Transplant at 60×40cm spacing. Apply Trichoderma to soil.',n:'Afternoon transplanting preferred'}, {s:'Week 5–7',ph:'Vegetative',t:'Stake plants. Apply complete fertilizer. Monitor for early blight.',n:'Trellising essential'}, {s:'Week 7–9',ph:'Flowering',t:'Foliar fertilize with high-K fertilizer. Control aphids and thrips.',n:'Avoid excessive nitrogen'}, {s:'Week 9–13',ph:'Fruiting',t:'Prune suckers. Apply calcium spray for blossom end rot prevention.',n:'Regular harvesting encourages production'}, {s:'Week 13–17',ph:'Final Harvest',t:'Harvest mature green to breaker stage for market.',n:'Multiple harvest rounds'} ], costs:[ {i:'Hybrid Seed',q:'30 g/ha',c:3000}, {i:'Land Prep + Beds',q:'1 ha',c:5000}, {i:'Fertilizer (basal + foliar)',q:'season',c:8000}, {i:'Pesticide/Fungicide',q:'season',c:6000}, {i:'Staking materials',q:'1 ha',c:4000}, {i:'Labor',q:'season',c:12000} ], price:35, yield:20000 },
+  Eggplant:{ emoji:'🍆', duration:'70–85 days to first harvest', regions:{ Luzon:{p:'Year-round; best Oct–Mar',h:'70 days after transplant'}, Visayas:{p:'Year-round; best Oct–Mar',h:'70 days after transplant'}, Mindanao:{p:'Year-round',h:'70 days after transplant'} }, timeline:[ {s:'Week 1–4',ph:'Seedling',t:'Sow seeds in seedling trays. Harden seedlings before transplanting.',n:'4–5 weeks in seedbed'}, {s:'Week 5',ph:'Transplanting',t:'Transplant at 75×50cm. Apply Furadan granules at planting hole.',n:'For EFSB prevention'}, {s:'Week 6–8',ph:'Establishment',t:'Apply 14-14-14 fertilizer. Install stakes. Scout for EFSB larvae.',n:'Remove wilted shoots immediately'}, {s:'Week 9–11',ph:'Flowering',t:'Bag developing fruits using PE bags. Apply foliar nutrients.',n:'Fruit bagging = organic EFSB control'}, {s:'Week 11+',ph:'Harvest',t:'Harvest every 2–3 days at desired market size.',n:'Continuous production crop'} ], costs:[ {i:'Hybrid Seed',q:'50 g/ha',c:2500}, {i:'Land Preparation',q:'1 ha',c:3500}, {i:'Fertilizer',q:'season',c:7000}, {i:'Pesticide (EFSB control)',q:'season',c:5000}, {i:'Labor',q:'season',c:10000} ], price:40, yield:15000 },
+  Kamote:{ emoji:'🍠', duration:'90–120 days', regions:{ Luzon:{p:'May–June (wet season)',h:'Aug–Oct'}, Visayas:{p:'May–July',h:'Aug–Oct'}, Mindanao:{p:'Year-round',h:'90–120 days after planting'} }, timeline:[ {s:'Week 1',ph:'Land Preparation',t:'Plow and form ridges 75cm apart. Apply organic compost.',n:'2–3 weeks before planting'}, {s:'Week 2',ph:'Planting',t:'Plant 20–25cm vine cuttings on top of ridges, 30cm apart.',n:'Use certified weevil-free cuttings'}, {s:'Week 3–6',ph:'Vine Training',t:'Train vines on the ridge. Apply fertilizer (16-20-0).',n:'Control weeds around base'}, {s:'Week 6–10',ph:'Root Development',t:'Hill up soil around base. Stop irrigation 2 weeks before harvest.',n:'Avoid disturbing vines'}, {s:'Week 13–17',ph:'Harvest',t:'Harvest when leaves start yellowing. Cure tubers 4–7 days before storage.',n:'90–120 days after planting'} ], costs:[ {i:'Vine cuttings',q:'20,000 cuttings/ha',c:2000}, {i:'Land Preparation',q:'1 ha',c:3000}, {i:'Fertilizer + compost',q:'season',c:4000}, {i:'Pesticide (weevil)',q:'season',c:2000}, {i:'Labor',q:'season',c:6000} ], price:25, yield:10000 },
+  Cabbage:{ emoji:'🥬', duration:'60–90 days after transplant', regions:{ Luzon:{p:'Oct–Jan (Benguet/Bukidnon highlands)',h:'Dec–Mar'}, Visayas:{p:'Oct–Dec',h:'Jan–Mar'}, Mindanao:{p:'Oct–Jan (Bukidnon, Davao highlands)',h:'Dec–Mar'} }, timeline:[ {s:'Week 1–3',ph:'Seedbed',t:'Sow seeds in raised seedbeds. Protect from heavy rains and strong sun.',n:'25–30 days to transplant size'}, {s:'Week 4',ph:'Transplanting',t:'Transplant at 60×50cm spacing. Apply Trichoderma at transplanting.',n:'Water thoroughly after transplant'}, {s:'Week 5–8',ph:'Vegetative',t:'Apply ammonium sulfate top dressing. Scout for DBM and cutworm.',n:'Critical DBM management period'}, {s:'Week 8–12',ph:'Head Formation',t:'Reduce nitrogen; apply potassium fertilizer. Foliar calcium prevents tip burn.',n:'Maintain consistent moisture'}, {s:'Week 12–16',ph:'Harvest',t:'Harvest when heads are firm and compact. Cut at base, leaving 2–3 wrapper leaves.',n:'Avoid harvesting in rain'} ], costs:[ {i:'Hybrid Seed',q:'150 g/ha',c:3500}, {i:'Land Preparation',q:'1 ha',c:4000}, {i:'Fertilizer',q:'season',c:7500}, {i:'Pesticide (DBM)',q:'season',c:5500}, {i:'Labor',q:'season',c:9000} ], price:30, yield:25000 },
+  Ampalaya:{ emoji:'🫑', duration:'55–70 days to first harvest', regions:{ Luzon:{p:'Year-round; best Feb–May',h:'55 days after transplant'}, Visayas:{p:'Year-round',h:'55 days after transplant'}, Mindanao:{p:'Year-round',h:'55 days after transplant'} }, timeline:[ {s:'Week 1',ph:'Seed Treatment & Planting',t:'Nick or soak seeds 24 hours. Direct seed at 2m×1m spacing in hill.',n:'2 seeds/hill, thin to 1'}, {s:'Week 2–3',ph:'Trellis Setup',t:'Install bamboo or wire trellis (1.5–2m height). Train vines early.',n:'Trellis essential for good yield'}, {s:'Week 3–5',ph:'Vegetative',t:'Apply complete fertilizer. Remove lateral branches below 30cm.',n:'Monitor for downy mildew'}, {s:'Week 5–7',ph:'Flowering',t:'Hand pollinate early morning if bee activity is low. Apply potassium foliar.',n:'Increase fruit set'}, {s:'Week 8+',ph:'Harvest',t:'Harvest every 2 days when fruit is full-sized but still firm and green.',n:'Harvesting prolongs production'} ], costs:[ {i:'Seed',q:'2 kg/ha',c:1500}, {i:'Land Prep + Trellis',q:'1 ha',c:8000}, {i:'Fertilizer',q:'season',c:5000}, {i:'Pesticide/Fungicide',q:'season',c:3000}, {i:'Labor',q:'season',c:8000} ], price:50, yield:8000 },
+  Banana:{ emoji:'🍌', duration:'10–15 months to first bunch', regions:{ Luzon:{p:'May–June or Nov–Dec',h:'10–12 months after planting'}, Visayas:{p:'May–July',h:'10–13 months after planting'}, Mindanao:{p:'Year-round',h:'10–15 months after planting'} }, timeline:[ {s:'Month 1',ph:'Land Prep & Hole Digging',t:'Dig planting holes 60×60×60cm. Apply organic compost + fertilizer.',n:'3×3m spacing for Lakatan'}, {s:'Month 1',ph:'Planting',t:'Plant tissue-cultured or sword sucker at center of hole. Apply mulch.',n:'Use disease-free planting material'}, {s:'Month 2–5',ph:'Establishment',t:'Fertilize monthly with complete fertilizer. Remove weeds. Deleaf as needed.',n:'Irrigate during dry season'}, {s:'Month 8–10',ph:'Bunch Emergence',t:'Remove male bud. Bag bunch with perforated PE bag.',n:'Bagging increases market quality'}, {s:'Month 10–15',ph:'Harvest',t:'Harvest when fingers are full and round (3/4 fill). Handle with care to avoid bruising.',n:'First ratoon crop follows naturally'} ], costs:[ {i:'Tissue-cultured planting material',q:'1,111 plants/ha',c:22000}, {i:'Land Preparation',q:'1 ha',c:6000}, {i:'Fertilizer (year 1)',q:'annual',c:12000}, {i:'Bunch bagging',q:'1 ha',c:5000}, {i:'Labor',q:'annual',c:15000} ], price:28, yield:18000 }
+};
+
+function generatePlan() {
+  const crop = document.getElementById('planCrop').value;
+  const region = document.getElementById('planRegion').value;
+  const sizeRaw = parseFloat(document.getElementById('planSize').value);
+  const size = (!isNaN(sizeRaw) && sizeRaw > 0) ? sizeRaw : 1;
+  if (!crop || !region) { showToast('⚠️ Please select a crop and region.'); return; }
+  const p = CROP_PLANS[crop];
+  const ri = p.regions[region];
+  const totalCost = p.costs.reduce((s,c) => s + c.c, 0) * size;
+  const estRev = p.yield * size * p.price;
+  const estProfit = estRev - totalCost;
+
+  document.getElementById('outputArea').innerHTML = `
+    <div class="plan-card">
+      <div class="plan-crop-header">
+        <div class="plan-crop-emoji">${p.emoji}</div>
+        <div>
+          <div class="plan-crop-name">${crop}</div>
+          <div class="plan-crop-meta">📍 ${region} &nbsp;·&nbsp; 📐 ${size} hectare(s) &nbsp;·&nbsp; ⏱ ${p.duration}</div>
+        </div>
+      </div>
+
+      <div class="window-row">
+        <div class="window-card plant">
+          <div class="wc-label">🌱 Best Planting Window</div>
+          <div class="wc-val">${ri.p}</div>
+        </div>
+        <div class="window-card harvest">
+          <div class="wc-label">🌾 Expected Harvest</div>
+          <div class="wc-val">${ri.h}</div>
+        </div>
+      </div>
+
+      <div class="tl-header">Production Timeline</div>
+      <div class="timeline">
+        ${p.timeline.map(t => `
+          <div class="tl-item">
+            <div class="tl-inner">
+              <div class="tl-when">${t.s}</div>
+              <div class="tl-what">${t.ph}: ${t.t}</div>
+              <div class="tl-note">📌 ${t.n}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+
+      <div class="cost-section">
+        <div class="cost-title">Estimated Production Cost</div>
+        <table class="cost-table">
+          <thead><tr><th>Item</th><th>Quantity</th><th>Cost (₱)</th></tr></thead>
+          <tbody>
+            ${p.costs.map(c => `<tr><td>${c.i}</td><td>${c.q}</td><td>₱${(c.c*size).toLocaleString()}</td></tr>`).join('')}
+            <tr><td colspan="2"><strong>Total Production Cost</strong></td><td>₱${totalCost.toLocaleString()}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="summary-row">
+        <div class="s-pill cost">
+          <div class="val" style="color:#92400e">₱${totalCost.toLocaleString()}</div>
+          <div class="lbl">Total Cost</div>
+        </div>
+        <div class="s-pill rev">
+          <div class="val" style="color:#1d4ed8">₱${estRev.toLocaleString()}</div>
+          <div class="lbl">Est. Revenue</div>
+        </div>
+        <div class="s-pill" style="background:${estProfit>=0?'#dcfce7':'#fee2e2'}">
+          <div class="val" style="color:${estProfit>=0?'#15803d':'#dc2626'}">₱${estProfit.toLocaleString()}</div>
+          <div class="lbl">Est. Profit</div>
+        </div>
+      </div>
+      <p style="font-size:0.72rem;color:var(--text-muted);margin-top:14px;">* Estimates based on DA-recommended practices. Market prices as of 2024 reference values. Actual values may vary.</p>
+    </div>`;
+  showToast('📅 Plan generated!');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>

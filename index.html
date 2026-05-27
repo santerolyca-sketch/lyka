@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HarvestIQ – Smart Farm Assistant</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="logo">🌾 Agriculture</div>
+    <ul class="nav-links">
+      <li><a href="#home"     class="nav-link active" data-section="home">Home</a></li>
+      <li><a href="Cropdoc.html" class="nav-link" data-section="diagnose">Identify Your
+Crop Disease
+Instantly</a></li>
+      <li><a href="Sabogph.html"  class="nav-link" data-section="planner">Plant at the
+Right Time,
+Harvest More</a></li>
+      <li><a href="farmtrack.html"  class="nav-link" data-section="tracker">My Farm Tracker</a></li>
+      <li><a href="weather.html"  class="nav-link" data-section="weather">Farm Weather
+& Advisory</a></li>
+    </ul>
+    <button class="menu-toggle" id="menuToggle">☰</button>
+  </div>
+</nav>
+
+<!-- ===== MOBILE MENU ===== -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home"     class="m-link" data-section="home">Home</a>
+  <a href="#diagnose" class="m-link" data-section="diagnose">Diagnose</a>
+  <a href="#planner"  class="m-link" data-section="planner">Planner</a>
+  <a href="#tracker"  class="m-link" data-section="tracker">My Farm</a>
+  <a href="#weather"  class="m-link" data-section="weather">Weather</a>
+  <a href="#tips"     class="m-link" data-section="tips">Tips</a>
+</div>
+
+<!-- ===== SECTION: HOME ===== -->
+<section id="home" class="section active">
+  <div class="hero">
+    <div class="hero-bg"></div>
+
+
+    <div class="hero-content">
+      <span class="hero-tag">For Agriculture Farmers</span>
+
+      <h1 class="hero-title">
+        Smarter Farming<br />
+        Starts Here
+      </h1>
+
+      <p class="hero-sub">
+        Identify crop diseases, plan your planting season, and track your harvest —
+        all in one place, no internet database required.
+      </p>
+
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="goTo('Cropdoc.html')">
+          Diagnose My Crop
+        </button>
+
+        <button class="btn-ghost" onclick="goTo('weather.html')">
+          Plan a Season
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="crop-card floating" id="floatCard1">
+        <span class="crop-icon">🌾</span>
+        <span>Rice — Healthy</span>
+      </div>
+
+      <div class="crop-card floating delay1" id="floatCard2">
+        <span class="crop-icon">⚠️</span>
+        <span>Corn — Check needed</span>
+      </div>
+
+      <div class="crop-card floating delay2" id="floatCard3">
+        <span class="crop-icon">✅</span>
+        <span>Tomato — Good</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function goTo(page) {
+    window.location.href = page;
+  }
+</script> 
+
+  <div class="features-row">
+    <div class="feat-card" onclick="goTo('#diagnose')">
+      <div class="feat-icon">🔬</div>
+      <h3>Crop Diagnosis</h3>
+      <p>Select symptoms and get instant disease identification with treatment advice.</p>
+    </div>
+    <div class="feat-card" onclick="goTo('#planner')">
+      <div class="feat-icon">📅</div>
+      <h3>Planting Planner</h3>
+      <p>Know the best planting and harvest windows for your chosen crop and region.</p>
+    </div>
+    <div class="feat-card" onclick="goTo('#tracker')">
+      <div class="feat-icon">📊</div>
+      <h3>Farm Tracker</h3>
+      <p>Log your crops, expenses, and yields. All data saved on your device.</p>
+    </div>
+    <div class="feat-card" onclick="goTo('#weather')">
+      <div class="feat-icon">🌦️</div>
+      <h3>Weather & Advisory</h3>
+      <p>Check current conditions and get farm-specific advisories for your region.</p>
+    </div>
+    <div class="feat-card" onclick="goTo('#tips')">
+      <div class="feat-icon">💡</div>
+      <h3>Farming Tips</h3>
+      <p>Browse seasonal tips, pest control guides, and soil health advice.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION: DIAGNOSE ===== -->
+<section id="diagnose" class="section">
+  <div class="section-header">
+    <h2 class="section-title">Crop Disease Diagnosis</h2>
+    <p class="section-sub">Answer a few questions about your crop to get an instant diagnosis and treatment plan.</p>
+  </div>
+
+  <div class="diagnose-container">
+    <div class="diagnose-form card">
+      <div class="form-group">
+        <label>1. What crop are you growing?</label>
+        <div class="crop-selector" id="cropSelector">
+          <button class="crop-btn" data-crop="Rice">🌾 Rice</button>
+          <button class="crop-btn" data-crop="Corn">🌽 Corn</button>
+          <button class="crop-btn" data-crop="Tomato">🍅 Tomato</button>
+          <button class="crop-btn" data-crop="Eggplant">🍆 Eggplant</button>
+          <button class="crop-btn" data-crop="Kamote">🍠 Kamote</button>
+          <button class="crop-btn" data-crop="Ampalaya">🫑 Ampalaya</button>
+          <button class="crop-btn" data-crop="Cabbage">🥬 Cabbage</button>
+          <button class="crop-btn" data-crop="Banana">🍌 Banana</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>2. What symptoms do you observe? <span class="hint">(Select all that apply)</span></label>
+        <div class="symptom-grid" id="symptomGrid">
+          <label class="symptom-check"><input type="checkbox" value="yellow_leaves"/> Yellow leaves</label>
+          <label class="symptom-check"><input type="checkbox" value="brown_spots"/> Brown spots</label>
+          <label class="symptom-check"><input type="checkbox" value="wilting"/> Wilting / drooping</label>
+          <label class="symptom-check"><input type="checkbox" value="holes"/> Holes in leaves</label>
+          <label class="symptom-check"><input type="checkbox" value="white_powder"/> White powder coating</label>
+          <label class="symptom-check"><input type="checkbox" value="black_lesions"/> Black lesions</label>
+          <label class="symptom-check"><input type="checkbox" value="stunted"/> Stunted growth</label>
+          <label class="symptom-check"><input type="checkbox" value="rotting_stem"/> Rotting stem/base</label>
+          <label class="symptom-check"><input type="checkbox" value="curling"/> Leaf curling</label>
+          <label class="symptom-check"><input type="checkbox" value="insects"/> Visible insects/pests</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>3. Current weather/condition?</label>
+        <select id="weatherSelect">
+          <option value="">-- Select --</option>
+          <option value="rainy">Rainy / Humid</option>
+          <option value="dry">Dry / Hot</option>
+          <option value="normal">Normal</option>
+        </select>
+      </div>
+      <button class="btn-primary full-width" onclick="runDiagnosis()">🔍 Run Diagnosis</button>
+    </div>
+
+    <div class="diagnose-result card" id="diagnosisResult">
+      <div class="result-placeholder">
+        <span class="result-icon">🌱</span>
+        <p>Your diagnosis result will appear here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION: PLANNER ===== -->
+<section id="planner" class="section">
+  <div class="section-header">
+    <h2 class="section-title">Planting Season Planner</h2>
+    <p class="section-sub">Find the optimal planting and harvest schedule for your crop in the Philippines.</p>
+  </div>
+
+  <div class="planner-container">
+    <div class="planner-controls card">
+      <div class="form-group">
+        <label>Choose a Crop</label>
+        <select id="plannerCrop">
+          <option value="">-- Select Crop --</option>
+          <option value="Rice">Rice (Palay)</option>
+          <option value="Corn">Corn (Mais)</option>
+          <option value="Tomato">Tomato</option>
+          <option value="Eggplant">Eggplant (Talong)</option>
+          <option value="Kamote">Sweet Potato (Kamote)</option>
+          <option value="Cabbage">Cabbage (Repolyo)</option>
+          <option value="Ampalaya">Bitter Gourd (Ampalaya)</option>
+          <option value="Banana">Banana (Saging)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Your Region</label>
+        <select id="plannerRegion">
+          <option value="">-- Select Region --</option>
+          <option value="Luzon">Luzon</option>
+          <option value="Visayas">Visayas</option>
+          <option value="Mindanao">Mindanao</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Plot Size (hectares)</label>
+        <input type="number" id="plotSize" placeholder="e.g. 0.5" min="0.1" step="0.1"/>
+      </div>
+      <button class="btn-primary full-width" onclick="generatePlan()">📅 Generate Plan</button>
+    </div>
+
+    <div class="planner-output" id="plannerOutput">
+      <div class="card planner-placeholder">
+        <span>🗓️</span>
+        <p>Your planting schedule and cost estimate will appear here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION: TRACKER ===== -->
+<section id="tracker" class="section">
+  <div class="section-header">
+    <h2 class="section-title">My Farm Tracker</h2>
+    <p class="section-sub">Log your crops, expenses, and yields. Data is stored on your device.</p>
+  </div>
+
+  <div class="tracker-top">
+    <div class="stat-box"><span class="stat-num" id="numCrops">0</span><span>Crops Logged</span></div>
+    <div class="stat-box"><span class="stat-num" id="numExpenses">₱0</span><span>Total Expenses</span></div>
+    <div class="stat-box"><span class="stat-num" id="numYield">0 kg</span><span>Total Yield</span></div>
+    <div class="stat-box"><span class="stat-num" id="numProfit">₱0</span><span>Est. Profit</span></div>
+  </div>
+
+  <div class="tracker-body">
+    <div class="add-crop-form card">
+      <h3>➕ Add Crop Entry</h3>
+      <div class="form-group"><label>Crop Name</label><input type="text" id="tCropName" placeholder="e.g. Rice, Corn..."/></div>
+      <div class="form-group"><label>Date Planted</label><input type="date" id="tDatePlanted"/></div>
+      <div class="form-group"><label>Plot Size (hectares)</label><input type="number" id="tPlotSize" placeholder="0.5" min="0.1" step="0.1"/></div>
+      <div class="form-group"><label>Expenses (₱)</label><input type="number" id="tExpense" placeholder="e.g. 5000" min="0"/></div>
+      <div class="form-group"><label>Yield (kg) — leave blank if ongoing</label><input type="number" id="tYield" placeholder="e.g. 1200" min="0"/></div>
+      <div class="form-group"><label>Selling Price per kg (₱)</label><input type="number" id="tPrice" placeholder="e.g. 18" min="0"/></div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="tStatus">
+          <option value="Growing">🌱 Growing</option>
+          <option value="Harvested">✅ Harvested</option>
+          <option value="Failed">❌ Failed</option>
+        </select>
+      </div>
+      <button class="btn-primary full-width" onclick="addCropEntry()">Save Entry</button>
+    </div>
+
+    <div class="crop-log">
+      <div class="log-header">
+        <h3>Crop Log</h3>
+        <input type="text" id="searchLog" placeholder="🔍 Search crops..." oninput="filterLog()"/>
+      </div>
+      <div id="cropList" class="crop-list">
+        <p class="empty-log">No entries yet. Add your first crop above!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION: WEATHER ===== -->
+<section id="weather" class="section">
+  <div class="section-header">
+    <h2 class="section-title">Weather & Farm Advisory</h2>
+    <p class="section-sub">Current conditions, seasonal outlook, and farm-specific advisories for the Philippines.</p>
+  </div>
+
+  <!-- Location selector -->
+  <div class="weather-controls card">
+    <div class="wx-control-row">
+      <div class="form-group" style="flex:1;margin-bottom:0;">
+        <label>Your Region</label>
+        <select id="wxRegion" onchange="loadWeather()">
+          <option value="">-- Select Region --</option>
+          <option value="NCR">NCR (Metro Manila)</option>
+          <option value="Ilocos">Ilocos Region (Region I)</option>
+          <option value="Cagayan">Cagayan Valley (Region II)</option>
+          <option value="CentralLuzon">Central Luzon (Region III)</option>
+          <option value="CALABARZON">CALABARZON (Region IV-A)</option>
+          <option value="Bicol">Bicol Region (Region V)</option>
+          <option value="WesternVisayas">Western Visayas (Region VI)</option>
+          <option value="CentralVisayas">Central Visayas (Region VII)</option>
+          <option value="EasternVisayas">Eastern Visayas (Region VIII)</option>
+          <option value="ZamboangaPeninsula">Zamboanga Peninsula (Region IX)</option>
+          <option value="NorthernMindanao">Northern Mindanao (Region X)</option>
+          <option value="Davao">Davao Region (Region XI)</option>
+          <option value="SOCCSKSARGEN">SOCCSKSARGEN (Region XII)</option>
+          <option value="Caraga">Caraga (Region XIII)</option>
+          <option value="CAR">Cordillera (CAR)</option>
+          <option value="BARMM">BARMM</option>
+        </select>
+      </div>
+      <div class="form-group" style="flex:1;margin-bottom:0;">
+        <label>Primary Crop</label>
+        <select id="wxCrop" onchange="loadWeather()">
+          <option value="">-- Select Crop --</option>
+          <option value="Rice">🌾 Rice</option>
+          <option value="Corn">🌽 Corn</option>
+          <option value="Tomato">🍅 Tomato</option>
+          <option value="Eggplant">🍆 Eggplant</option>
+          <option value="Kamote">🍠 Kamote</option>
+          <option value="Ampalaya">🫑 Ampalaya</option>
+          <option value="Cabbage">🥬 Cabbage</option>
+          <option value="Banana">🍌 Banana</option>
+        </select>
+      </div>
+      <div style="align-self:flex-end;">
+        <button class="btn-primary" onclick="loadWeather()" style="white-space:nowrap;">🔄 Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather dashboard -->
+  <div id="weatherDashboard" class="weather-placeholder-wrap">
+    <div class="weather-placeholder card">
+      <span>🌤️</span>
+      <p>Select your region and crop to see the weather advisory.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION: TIPS ===== -->
+<section id="tips" class="section">
+  <div class="section-header">
+    <h2 class="section-title">Farming Tips & Guides</h2>
+    <p class="section-sub">Browse practical farming advice tailored for Philippine conditions.</p>
+  </div>
+
+  <div class="tips-filter">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="soil">🪱 Soil</button>
+    <button class="filter-btn" data-filter="pest">🐛 Pest Control</button>
+    <button class="filter-btn" data-filter="water">💧 Water</button>
+    <button class="filter-btn" data-filter="harvest">🌾 Harvest</button>
+    <button class="filter-btn" data-filter="weather">☀️ Weather</button>
+  </div>
+
+  <div class="tips-grid" id="tipsGrid"></div>
+</section>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal-box" id="modalBox" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">🌾 Agriculture</div>
+    <p>A web-based smart farming assistant for Filipino farmers.</p>
+    <p class="footer-small">Built with HTML · CSS · JavaScript &nbsp;|&nbsp; Domain: Agriculture</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
